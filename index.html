@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a3fb5">
 <title>Waiki · Money Buddy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,78 +13,94 @@
 <style>
 :root{
   --azul:#002a8d; --azul-2:#0a3fb5; --azul-claro:#e8eefc; --naranja:#ff7800; --naranja-2:#ff9a3d;
-  --texto:#14203d; --gris:#5b6785; --linea:#dfe5f2; --fondo:#f4f7fd; --blanco:#fff;
+  --texto:#14203d; --gris:#5b6785; --linea:#dfe5f2; --fondo:#eef2fb; --blanco:#fff;
   --verde:#14a06f; --rojo:#e0453a; --amarillo:#f5b400;
+  --barra:84px;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{font-family:'Nunito',system-ui,sans-serif;color:var(--texto);background:var(--fondo);display:flex;flex-direction:column;min-height:100vh}
-header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:var(--blanco);border-bottom:1px solid var(--linea)}
-.marca{display:flex;align-items:center;gap:12px;font-weight:900;font-size:20px;color:var(--azul)}
-.marca .punto{width:12px;height:12px;border-radius:50%;background:var(--naranja)}
-.marca small{font-weight:600;color:var(--gris);font-size:14px}
-.firmas{font-weight:800;color:var(--azul);font-size:14px;display:flex;gap:14px;align-items:center}
-.firmas span{opacity:.5}
-main{flex:1;display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:24px;padding:24px 28px;max-width:1280px;width:100%;margin:0 auto}
-@media (max-width:900px){main{grid-template-columns:1fr;padding:16px}header{padding:12px 16px}.escenario{min-height:0}.avatar{max-width:250px}}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--texto);background:#dfe6f5;overflow:hidden}
+.app{position:relative;max-width:480px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(180deg,#0a3fb5 0%,#002a8d 75%);overflow:hidden;box-shadow:0 0 40px rgba(0,42,141,.25)}
+@media (min-width:520px){.app{height:calc(100dvh - 32px);margin-top:16px;border-radius:32px}}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 18px 8px;color:#fff;position:relative;z-index:3}
+.marca{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px}
+.marca .punto{width:10px;height:10px;border-radius:50%;background:var(--naranja)}
+.marca small{font-weight:700;opacity:.75;font-size:13px}
+.firmas{font-weight:800;font-size:12px;opacity:.8}
 
 /* Escenario del avatar */
-.escenario{background:linear-gradient(180deg,#0a3fb5 0%,#002a8d 70%);border-radius:28px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:22px 18px 18px;color:#fff;min-height:560px}
-.escenario::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,0,.35),rgba(255,120,0,0) 60%);top:60px;left:50%;transform:translateX(-50%);transition:opacity .4s}
+.escenario{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 16px 0;color:#fff;min-height:0}
+.escenario::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,0,.33),rgba(255,120,0,0) 60%);top:20px;left:50%;transform:translateX(-50%);pointer-events:none}
 .escenario.habla::before{animation:pulso 1.2s ease-in-out infinite}
 @keyframes pulso{50%{opacity:.55}}
-.estado{position:relative;z-index:2;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);padding:6px 14px;border-radius:99px;font-weight:700;font-size:14px}
-.estado i{width:9px;height:9px;border-radius:50%;background:#9fb0d9;display:inline-block}
+.estado{position:relative;z-index:2;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);padding:5px 12px;border-radius:99px;font-weight:700;font-size:13px}
+.estado i{width:8px;height:8px;border-radius:50%;background:#9fb0d9;display:inline-block}
 .estado.on i{background:#39d98a;box-shadow:0 0 0 4px rgba(57,217,138,.25)}
 .estado.piensa i{background:var(--amarillo);box-shadow:0 0 0 4px rgba(245,180,0,.25)}
-.avatar{position:relative;z-index:2;width:100%;max-width:360px;margin-top:6px}
-.avatar svg{width:100%;height:auto;display:block;overflow:visible}
-.burbuja{position:relative;z-index:3;background:#fff;color:var(--texto);border-radius:18px;padding:12px 16px;font-weight:600;font-size:16px;line-height:1.35;max-width:100%;min-height:48px;box-shadow:0 8px 24px rgba(0,0,0,.18);margin-top:-6px;transition:opacity .3s}
-.burbuja::before{content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(45deg);width:16px;height:16px;background:#fff}
-.burbuja.vacia{opacity:.0}
-.controles{position:relative;z-index:2;display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
-button{font-family:inherit;font-weight:800;font-size:16px;border:0;border-radius:99px;padding:12px 22px;cursor:pointer;transition:transform .15s,background .2s}
-button:active{transform:scale(.97)}
-.btn-principal{background:var(--naranja);color:#fff;box-shadow:0 6px 18px rgba(255,120,0,.4)}
-.btn-principal.fin{background:#fff;color:var(--rojo)}
-.btn-sec{background:rgba(255,255,255,.16);color:#fff}
-.btn-sec[aria-pressed="true"]{background:#fff;color:var(--azul)}
-.texto-libre{position:relative;z-index:2;display:none;width:100%;margin-top:12px;gap:8px}
-.texto-libre.on{display:flex}
-.texto-libre input{flex:1;border:0;border-radius:99px;padding:12px 16px;font-family:inherit;font-size:15px}
-.texto-libre button{padding:10px 16px;background:var(--naranja);color:#fff}
+.avatar{position:relative;z-index:2;width:min(78vw,330px);max-height:52vh;margin-top:4px;transition:width .45s ease,margin .45s ease}
+.avatar svg{width:100%;height:auto;max-height:52vh;display:block;overflow:visible}
+.con-hoja .avatar{width:min(36vw,150px);margin-top:0}
+.burbuja{position:relative;z-index:3;background:#fff;color:var(--texto);border-radius:18px;padding:11px 15px;font-weight:600;font-size:15px;line-height:1.35;width:100%;box-shadow:0 8px 24px rgba(0,0,0,.18);margin-top:-14px;transition:opacity .3s}
+.burbuja::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%) rotate(45deg);width:14px;height:14px;background:#fff}
+.burbuja.vacia{opacity:0}
+.con-hoja .burbuja{font-size:14px;padding:9px 13px;margin-top:-6px;max-height:64px;overflow:hidden}
 
-/* Panel derecho */
-.panel{display:flex;flex-direction:column;gap:16px;min-width:0}
-.panel h2{margin:0;font-size:22px;font-weight:900;color:var(--azul)}
-.panel .sub{margin:2px 0 0;color:var(--gris);font-weight:600}
-.tarjetas{display:flex;flex-direction:column;gap:16px}
-.tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:22px;padding:18px 20px;box-shadow:0 6px 20px rgba(0,42,141,.06);animation:entra .45s ease}
+/* Hoja inferior con las gráficas */
+.hoja{position:absolute;left:0;right:0;bottom:var(--barra);z-index:4;background:var(--fondo);border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.2);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1),height .45s;height:60%}
+.con-hoja .hoja{transform:translateY(0)}
+.hoja-tirador{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 18px 6px;cursor:pointer;border:0;background:none;width:100%;font-family:inherit}
+.hoja-tirador i{width:44px;height:5px;border-radius:99px;background:#c3cde3}
+.hoja-tirador span{font-weight:900;color:var(--azul);font-size:15px}
+.hoja-contenido{flex:1;overflow-y:auto;padding:4px 14px 16px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.tarjetas{display:flex;flex-direction:column;gap:12px}
+.tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:20px;padding:14px 15px;box-shadow:0 4px 14px rgba(0,42,141,.06);animation:entra .45s ease}
 @keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.tarjeta .eti{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--naranja)}
-.tarjeta h3{margin:4px 0 12px;font-size:19px;font-weight:900;color:var(--azul)}
-.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.dato{background:var(--azul-claro);border-radius:16px;padding:12px 14px}
-.dato b{display:block;font-size:24px;font-weight:900;color:var(--azul)}
-.dato span{font-size:13px;color:var(--gris);font-weight:700}
+.tarjeta .eti{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--naranja)}
+.tarjeta h3{margin:3px 0 10px;font-size:17px;font-weight:900;color:var(--azul);line-height:1.25}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dato{background:var(--azul-claro);border-radius:14px;padding:10px 12px}
+.dato b{display:block;font-size:20px;font-weight:900;color:var(--azul)}
+.dato span{font-size:12px;color:var(--gris);font-weight:700}
 .dato.naranja{background:#fff1e4}.dato.naranja b{color:#c85a00}
 .dato.verde{background:#e4f6ee}.dato.verde b{color:var(--verde)}
-.grafico{position:relative;height:240px;margin-top:6px}
-.lista{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-.lista li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#f7f9fe;font-weight:700}
+.grafico{position:relative;height:220px;margin-top:6px}
+.lista{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lista li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#f7f9fe;font-weight:700;font-size:14px}
 .lista li em{font-style:normal;color:var(--gris);font-weight:600}
-.alerta{margin-top:12px;background:#fff1e4;border-radius:14px;padding:10px 14px;font-weight:700;color:#8a3d00}
-.barra{height:14px;background:#e6ebf6;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.alerta{margin-top:10px;background:#fff1e4;border-radius:12px;padding:9px 12px;font-weight:700;color:#8a3d00;font-size:14px}
+.sub{color:var(--gris);font-weight:600;font-size:13px}
+.barra{height:12px;background:#e6ebf6;border-radius:99px;overflow:hidden;margin:8px 0 4px}
 .barra i{display:block;height:100%;background:linear-gradient(90deg,var(--naranja),var(--naranja-2));border-radius:99px;transition:width 1s}
-.vacio{border:2px dashed var(--linea);border-radius:22px;padding:28px;text-align:center;color:var(--gris);font-weight:700}
-.vacio b{display:block;color:var(--azul);font-size:18px;margin-bottom:6px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
-.chips span{background:var(--azul-claro);color:var(--azul);font-weight:800;font-size:13px;border-radius:99px;padding:6px 12px}
-.transcripcion{background:var(--blanco);border:1px solid var(--linea);border-radius:22px;padding:14px 18px;max-height:220px;overflow:auto}
-.transcripcion p{margin:6px 0;font-size:14px;line-height:1.4}
+.transcripcion{background:var(--blanco);border:1px solid var(--linea);border-radius:20px;padding:10px 14px}
+.transcripcion summary{font-weight:900;color:var(--azul);cursor:pointer;font-size:14px}
+.transcripcion p{margin:6px 0;font-size:13px;line-height:1.4}
 .transcripcion p b{color:var(--azul)}
 .transcripcion p.cli b{color:#c85a00}
-footer{text-align:center;color:var(--gris);font-size:12px;padding:10px 0 16px}
+
+/* Sugerencias antes de empezar */
+.sugerencias{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.sugerencias span{background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:12px;border-radius:99px;padding:6px 11px}
+.en-llamada .sugerencias{display:none}
+
+/* Barra de controles fija */
+.controles{position:absolute;left:0;right:0;bottom:0;height:var(--barra);z-index:5;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 16px env(safe-area-inset-bottom);background:var(--blanco);border-top:1px solid var(--linea)}
+button{font-family:inherit;font-weight:800;border:0;cursor:pointer;transition:transform .15s,background .2s}
+button:active{transform:scale(.95)}
+.btn-principal{flex:1;max-width:260px;height:54px;border-radius:99px;background:var(--naranja);color:#fff;font-size:17px;white-space:nowrap;padding:0 14px;min-width:0;box-shadow:0 6px 18px rgba(255,120,0,.4)}
+@media (max-width:380px){.controles{gap:10px;padding-left:12px;padding-right:12px}.btn-redondo{width:46px;height:46px}.btn-principal{font-size:15px;height:50px;padding:0 10px}}
+.btn-principal.fin{background:var(--rojo);box-shadow:0 6px 18px rgba(224,69,58,.35)}
+.btn-redondo{width:52px;height:52px;border-radius:50%;background:var(--azul-claro);color:var(--azul);display:grid;place-items:center;flex:none}
+.btn-redondo svg{width:24px;height:24px}
+.btn-redondo[aria-pressed="true"]{background:var(--azul);color:#fff}
+.btn-redondo .cuenta{position:absolute;margin:-30px 0 0 30px;background:var(--naranja);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:none;place-items:center;padding:0 4px}
+.btn-redondo.tiene .cuenta{display:grid}
+.texto-libre{position:absolute;left:0;right:0;bottom:var(--barra);z-index:6;display:none;gap:8px;padding:10px 12px;background:var(--blanco);border-top:1px solid var(--linea)}
+.texto-libre.on{display:flex}
+.texto-libre input{flex:1;border:1px solid var(--linea);border-radius:99px;padding:12px 16px;font-family:inherit;font-size:16px}
+.texto-libre button{padding:0 18px;border-radius:99px;background:var(--naranja);color:#fff;font-size:15px}
+.pie{position:relative;z-index:2;color:rgba(255,255,255,.55);font-size:11px;text-align:center;margin:auto 0 calc(var(--barra) + 8px)}
+.con-hoja .pie{display:none}
 
 /* Animaciones del avatar */
 #av-cuerpo{transform-origin:200px 520px;animation:respira 4s ease-in-out infinite}
@@ -117,15 +134,14 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:10px 0 16px}
 </style>
 </head>
 <body>
-<header>
-  <div class="marca"><span class="punto"></span>Waiki <small>Money Buddy</small></div>
-  <div class="firmas">BCP <span>|</span> NTT DATA</div>
-</header>
+<div class="app" id="app">
+  <header>
+    <div class="marca"><span class="punto"></span>Waiki <small>Money Buddy</small></div>
+    <div class="firmas">BCP · NTT DATA</div>
+  </header>
 
-<main>
   <section class="escenario" id="escenario">
     <div class="estado" id="estado"><i></i><span id="estado-txt">Lista para conversar</span></div>
-
     <div class="avatar" id="avatar" aria-label="Waiki, tu Money Buddy">
       <svg viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
         <g id="av-cuerpo">
@@ -196,36 +212,38 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:10px 0 16px}
         </g>
       </svg>
     </div>
-
-    <div class="burbuja vacia" id="burbuja"></div>
-
-    <div class="controles">
-      <button class="btn-principal" id="btn-llamar">Hablar con Waiki</button>
-      <button class="btn-sec" id="btn-mic" aria-pressed="false" hidden>Silenciar micrófono</button>
-      <button class="btn-sec" id="btn-texto" aria-pressed="false" hidden>Escribir</button>
-    </div>
-    <form class="texto-libre" id="form-texto">
-      <input id="input-texto" placeholder="Escríbele a Waiki…" autocomplete="off">
-      <button type="submit">Enviar</button>
-    </form>
+    <div class="burbuja" id="burbuja">Hola, soy Waiki. Toca el botón para conversar conmigo.</div>
+    <div class="sugerencias"><span>¿En qué se me va el dinero?</span><span>¿Cómo voy los próximos meses?</span><span>Quiero ahorrar para un viaje</span></div>
+    <div class="pie">Demo de NTT DATA para BCP. Datos ficticios.</div>
   </section>
 
-  <section class="panel">
-    <div>
-      <h2>Lo que Waiki te muestra</h2>
-      <p class="sub">Mientras conversan, aquí aparecen tus números.</p>
+  <section class="hoja" id="hoja" aria-label="Lo que Waiki te muestra">
+    <button class="hoja-tirador" id="hoja-tirador" type="button"><i></i><span>Lo que Waiki te muestra</span></button>
+    <div class="hoja-contenido">
+      <div class="tarjetas" id="tarjetas"></div>
+      <details class="transcripcion" id="transcripcion" hidden><summary>Ver la conversación</summary><div id="transcripcion-lineas"></div></details>
     </div>
-    <div class="tarjetas" id="tarjetas">
-      <div class="vacio" id="vacio">
-        <b>Conversa con Waiki</b>
-        Pídele que revise tus gastos, que te cuente cómo vienen los próximos meses o que simule una meta de ahorro.
-        <div class="chips"><span>¿En qué se me va el dinero?</span><span>¿Cómo voy los próximos meses?</span><span>Quiero ahorrar para el colegio</span></div>
-      </div>
-    </div>
-    <div class="transcripcion" id="transcripcion" hidden></div>
   </section>
-</main>
-<footer>Demo de NTT DATA para BCP. Los datos de los clientes son ficticios.</footer>
+
+  <form class="texto-libre" id="form-texto">
+    <input id="input-texto" placeholder="Escríbele a Waiki…" autocomplete="off" enterkeyhint="send">
+    <button type="submit">Enviar</button>
+  </form>
+
+  <nav class="controles">
+    <button class="btn-redondo" id="btn-texto" type="button" aria-pressed="false" aria-label="Escribir" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg>
+    </button>
+    <button class="btn-principal" id="btn-llamar" type="button">Hablar con Waiki</button>
+    <button class="btn-redondo" id="btn-graficos" type="button" aria-label="Ver gráficos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span class="cuenta" id="cuenta">0</span>
+    </button>
+    <button class="btn-redondo" id="btn-mic" type="button" aria-pressed="false" aria-label="Silenciar micrófono" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+  </nav>
+</div>
 
 <script>
 /* ===== Configuración ===== */
@@ -239,6 +257,9 @@ const CONFIG = {
 
 const $ = (id) => document.getElementById(id);
 const escenario = $('escenario');
+const app = $('app');
+let nTarjetas = 0;
+function hoja(abrir) { app.classList.toggle('con-hoja', abrir); }
 const soles = (n) => 'S/ ' + Number(n || 0).toLocaleString('es-PE', { maximumFractionDigits: 0 });
 const ETIQUETAS = {
   consultar_cliente: 'Revisando tu perfil…', registrar_consentimiento: 'Guardando tu permiso…',
@@ -290,10 +311,10 @@ function estado(txt, tipo) {
   $('estado').className = 'estado' + (tipo ? ' ' + tipo : '');
 }
 function transcribir(quien, texto) {
-  const t = $('transcripcion'); t.hidden = false;
+  $('transcripcion').hidden = false; const t = $('transcripcion-lineas');
   const p = document.createElement('p'); if (quien !== 'Waiki') p.className = 'cli';
   p.innerHTML = '<b></b> '; p.querySelector('b').textContent = quien + ':'; p.append(texto);
-  t.append(p); t.scrollTop = t.scrollHeight;
+  t.append(p);
 }
 function reaccionar(texto) {
   const t = texto.toLowerCase();
@@ -306,11 +327,11 @@ function reaccionar(texto) {
 /* ===== Tarjetas y gráficas ===== */
 const graficos = [];
 function tarjeta(eti, titulo, html) {
-  $('vacio')?.remove();
   const d = document.createElement('div'); d.className = 'tarjeta';
   d.innerHTML = '<div class="eti"></div><h3></h3>' + html;
   d.querySelector('.eti').textContent = eti; d.querySelector('h3').textContent = titulo;
-  const cont = $('tarjetas'); cont.prepend(d);
+  const cont = $('tarjetas'); cont.prepend(d); cont.parentElement.scrollTop = 0;
+  nTarjetas++; $('cuenta').textContent = nTarjetas; $('btn-graficos').classList.add('tiene'); hoja(true);
   while (cont.children.length > 4) { const ult = cont.lastElementChild; ult.querySelectorAll('canvas').forEach((c) => graficos.find((g) => g.canvas === c)?.destroy()); ult.remove(); }
   return d;
 }
@@ -335,7 +356,7 @@ const Render = {
       (subs ? '<div class="dato naranja"><b>' + soles(subs.total_mensual) + '</b><span>' + esc(subs.cantidad) + ' suscripciones al mes</span></div>' : '') + '</div>' +
       '<div class="grafico"><canvas></canvas></div>' +
       (otros.length ? otros.slice(0, 2).map((h) => '<div class="alerta">' + esc(h.detalle) + '</div>').join('') : ''));
-    chart(d.querySelector('canvas'), { type: 'doughnut', data: { labels: cats.map((c) => nombreCat(c.categoria)), datasets: [{ data: cats.map((c) => c.monto), backgroundColor: PALETA, borderWidth: 2 }] }, options: { cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Nunito', weight: 700 } } }, tooltip: { callbacks: { label: (x) => ' ' + x.label + ': ' + soles(x.raw) } } } } });
+    chart(d.querySelector('canvas'), { type: 'doughnut', data: { labels: cats.map((c) => nombreCat(c.categoria)), datasets: [{ data: cats.map((c) => c.monto), backgroundColor: PALETA, borderWidth: 2 }] }, options: { cutout: '62%', plugins: { legend: { position: 'bottom', labels: { font: { family: 'Nunito', weight: 700 } } }, tooltip: { callbacks: { label: (x) => ' ' + x.label + ': ' + soles(x.raw) } } } } });
   },
   consultar_proyeccion(r) {
     const ms = r.meses || [];
@@ -409,7 +430,7 @@ const Render = {
     const d = tarjeta('Waiki te muestra', p.titulo || 'Tu gráfico', '<div class="grafico"><canvas></canvas></div>' + (p.nota ? '<div class="alerta">' + esc(p.nota) + '</div>' : ''));
     const cv = d.querySelector('canvas');
     if (tipo === 'dona') {
-      chart(cv, { type: 'doughnut', data: { labels: etiquetas, datasets: [{ data: valores, backgroundColor: PALETA, borderWidth: 2 }] }, options: { cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Nunito', weight: 700 } } }, tooltip: { callbacks: { label: (x) => ' ' + x.label + ': ' + fmt(x.raw) } } } } });
+      chart(cv, { type: 'doughnut', data: { labels: etiquetas, datasets: [{ data: valores, backgroundColor: PALETA, borderWidth: 2 }] }, options: { cutout: '62%', plugins: { legend: { position: 'bottom', labels: { font: { family: 'Nunito', weight: 700 } } }, tooltip: { callbacks: { label: (x) => ' ' + x.label + ': ' + fmt(x.raw) } } } } });
     } else if (tipo === 'linea') {
       chart(cv, { type: 'line', data: { labels: etiquetas, datasets: [{ data: valores, borderColor: '#ff7800', backgroundColor: 'rgba(255,120,0,.15)', fill: true, tension: .35, pointRadius: 5, pointBackgroundColor: '#002a8d' }] }, options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (x) => ' ' + fmt(x.raw) } } }, scales: { y: { ticks: { callback: (v) => fmt(v) } } } } });
     } else {
@@ -470,7 +491,7 @@ async function iniciar() {
       clientTools: {
         mostrar_grafico: (p) => (Render.grafico(p || {}) ? 'Gráfico mostrado en pantalla.' : 'No se pudo mostrar el gráfico: las etiquetas y los valores no cuadran.'),
       },
-      onConnect: () => { estado('Conectada', 'on'); Avatar.saluda(); btn.textContent = 'Terminar'; btn.classList.add('fin'); btn.disabled = false; $('btn-mic').hidden = false; $('btn-texto').hidden = false; },
+      onConnect: () => { estado('Conectada', 'on'); Avatar.saluda(); app.classList.add('en-llamada'); btn.textContent = 'Terminar'; btn.classList.add('fin'); btn.disabled = false; $('btn-mic').hidden = false; $('btn-texto').hidden = false; },
       onDisconnect: () => terminarUI(),
       onError: (e) => { console.error(e); estado('Hubo un problema de conexión'); },
       onModeChange: ({ mode }) => { const habla = mode === 'speaking'; Avatar.habla(habla); Avatar.escucha(!habla); if (!habla && !pendientes.size) estado('Te escucho', 'on'); if (habla) estado('Waiki está hablando', 'on'); },
@@ -508,11 +529,13 @@ function terminarUI() {
   Avatar.habla(false); Avatar.piensa(false); Avatar.escucha(false);
   estado('Conversación terminada'); burbuja('');
   const btn = $('btn-llamar'); btn.textContent = 'Hablar con Waiki'; btn.classList.remove('fin'); btn.disabled = false;
-  $('btn-mic').hidden = true; $('btn-texto').hidden = true; $('form-texto').classList.remove('on');
+  $('btn-mic').hidden = true; $('btn-texto').hidden = true; $('form-texto').classList.remove('on'); app.classList.remove('en-llamada');
 }
 $('btn-llamar').onclick = async () => { if (conv) { await conv.endSession(); terminarUI(); } else iniciar(); };
-$('btn-mic').onclick = (e) => { micMuted = !micMuted; conv?.setMicMuted(micMuted); e.target.setAttribute('aria-pressed', micMuted); e.target.textContent = micMuted ? 'Activar micrófono' : 'Silenciar micrófono'; };
-$('btn-texto').onclick = (e) => { const on = $('form-texto').classList.toggle('on'); e.target.setAttribute('aria-pressed', on); if (on) $('input-texto').focus(); };
+$('btn-mic').onclick = () => { micMuted = !micMuted; conv?.setMicMuted(micMuted); $('btn-mic').setAttribute('aria-pressed', micMuted); $('btn-mic').setAttribute('aria-label', micMuted ? 'Activar micrófono' : 'Silenciar micrófono'); };
+$('btn-graficos').onclick = () => hoja(!app.classList.contains('con-hoja'));
+$('hoja-tirador').onclick = () => hoja(false);
+$('btn-texto').onclick = () => { const on = $('form-texto').classList.toggle('on'); $('btn-texto').setAttribute('aria-pressed', on); if (on) $('input-texto').focus(); };
 $('form-texto').onsubmit = (e) => { e.preventDefault(); const v = $('input-texto').value.trim(); if (!v || !conv) return; conv.sendUserMessage(v); transcribir('Tú', v); $('input-texto').value = ''; };
 
 /* ===== Modo vista previa (?demo=1): muestra la interfaz sin conectarse ===== */
