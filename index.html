@@ -247,7 +247,7 @@ const ETIQUETAS = {
   crear_meta_ahorro: 'Creando tu Wardadito…', ajustar_meta: 'Ajustando tu Wardadito…',
   cancelar_cargo_recurrente: 'Cancelando el cobro…', consultar_bitacora: 'Revisando lo que hice por ti…',
   gestionar_mandato: 'Revisando tu mandato…', delegar_encargo: 'Dejando el encargo…',
-  transferir_asesor: 'Preparando tu caso para el asesor…', guardar_memoria: null, verificar_whatsapp: 'Revisando WhatsApp…',
+  transferir_asesor: 'Preparando tu caso para el asesor…', guardar_memoria: null, mostrar_grafico: null, verificar_whatsapp: 'Revisando WhatsApp…',
 };
 
 /* ===== Avatar ===== */
@@ -394,6 +394,31 @@ const Render = {
     tarjeta('Lo que hice por ti', filtro ? 'Listo, quedó hecho' : 'Últimas acciones',
       '<ul class="lista">' + regs.slice(0, filtro ? 1 : 4).map((x) => '<li><span>' + esc(x.que_hizo) + '</span><em>' + esc(String(x.fecha || '').slice(11) || '') + '</em></li>').join('') + '</ul>');
   },
+  grafico(p) {
+    const etiquetas = String(p.etiquetas || '').split('|').map((s) => s.trim()).filter(Boolean);
+    const valores = String(p.valores || '').split('|').map((s) => {
+      let x = String(s).trim().replace(/[^\d.,-]/g, '');
+      if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x)) x = x.replace(/,/g, '');
+      else x = x.replace(',', '.');
+      return Number(x);
+    });
+    if (!etiquetas.length || etiquetas.length !== valores.length || valores.some((v) => !isFinite(v))) { console.warn('mostrar_grafico: datos que no cuadran', p); return false; }
+    const enMeses = /mes/i.test(p.unidad || '');
+    const fmt = (v) => enMeses ? v + (v === 1 ? ' mes' : ' meses') : soles(v);
+    const tipo = String(p.tipo || 'barras').toLowerCase();
+    const d = tarjeta('Waiki te muestra', p.titulo || 'Tu gráfico', '<div class="grafico"><canvas></canvas></div>' + (p.nota ? '<div class="alerta">' + esc(p.nota) + '</div>' : ''));
+    const cv = d.querySelector('canvas');
+    if (tipo === 'dona') {
+      chart(cv, { type: 'doughnut', data: { labels: etiquetas, datasets: [{ data: valores, backgroundColor: PALETA, borderWidth: 2 }] }, options: { cutout: '62%', plugins: { legend: { position: 'right', labels: { font: { family: 'Nunito', weight: 700 } } }, tooltip: { callbacks: { label: (x) => ' ' + x.label + ': ' + fmt(x.raw) } } } } });
+    } else if (tipo === 'linea') {
+      chart(cv, { type: 'line', data: { labels: etiquetas, datasets: [{ data: valores, borderColor: '#ff7800', backgroundColor: 'rgba(255,120,0,.15)', fill: true, tension: .35, pointRadius: 5, pointBackgroundColor: '#002a8d' }] }, options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (x) => ' ' + fmt(x.raw) } } }, scales: { y: { ticks: { callback: (v) => fmt(v) } } } } });
+    } else {
+      const comp = tipo === 'comparacion';
+      chart(cv, { type: 'bar', data: { labels: etiquetas, datasets: [{ data: valores, backgroundColor: comp ? ['#9aa6c4', '#ff7800', '#14a06f', '#002a8d'] : PALETA, borderRadius: 10 }] }, options: { indexAxis: comp ? 'y' : 'x', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (x) => ' ' + fmt(x.raw) } } }, scales: { [comp ? 'x' : 'y']: { ticks: { callback: (v) => fmt(v) } } } } });
+    }
+    Avatar.feliz(1800);
+    return true;
+  },
   asesor() {
     tarjeta('Te conecto', 'Tu caso va con un asesor', '<p class="sub">El asesor recibe el motivo y el resumen de esta conversación. No tendrás que repetir nada.</p>');
   },
@@ -442,6 +467,9 @@ async function iniciar() {
     conv = await ElevenLabsClient.Conversation.startSession({
       agentId: CONFIG.AGENT_ID,
       connectionType: 'webrtc',
+      clientTools: {
+        mostrar_grafico: (p) => (Render.grafico(p || {}) ? 'Gráfico mostrado en pantalla.' : 'No se pudo mostrar el gráfico: las etiquetas y los valores no cuadran.'),
+      },
       onConnect: () => { estado('Conectada', 'on'); Avatar.saluda(); btn.textContent = 'Terminar'; btn.classList.add('fin'); btn.disabled = false; $('btn-mic').hidden = false; $('btn-texto').hidden = false; },
       onDisconnect: () => terminarUI(),
       onError: (e) => { console.error(e); estado('Hubo un problema de conexión'); },
